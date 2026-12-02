@@ -1,14 +1,52 @@
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from django.utils import timezone
 
 
+class CustomUserManager(BaseUserManager):
+    use_in_migrations = True
+
+    def _create_user(self, username, email, password, **extra_fields):
+        if not username:
+            raise ValueError("The username must be set")
+        email = self.normalize_email(email)
+        user = self.model(username=username, email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_user(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+        extra_fields.setdefault("role", "USER")
+        return self._create_user(username, email, password, **extra_fields)
+
+    def create_custom_admin(self, username, email=None, password=None, **extra_fields):
+        extra_fields["role"] = "ADMIN"
+        extra_fields["is_staff"] = True
+        extra_fields["is_superuser"] = False
+        return self._create_user(username, email, password, **extra_fields)
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("role", "ADMIN")
+        return self._create_user(username, email, password, **extra_fields)
+
+
 class User(AbstractUser):
     ROLE_CHOICES = (
-        ("ADMIN", "Admin (Owner)"),
-        ("USER", "User (Counter Staff)"),
+        ("ADMIN", "Shop Owner (Admin)"),
+        ("USER", "Counter Staff (User)"),
     )
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="USER")
+    full_name = models.CharField(max_length=120, blank=True)
+    counter_pin = models.CharField(max_length=12, blank=True)
+
+    objects = CustomUserManager()
+
+    def __str__(self):
+        return f"{self.username} [{self.role}]"
 
 
 class MenuItem(models.Model):

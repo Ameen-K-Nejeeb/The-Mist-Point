@@ -1,5 +1,41 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import BakeryBatch, MenuItem, Order, OrderItem, ShopExpense, StaffShift, VoidRequest
+
+UserModel = get_user_model()
+
+
+class StaffAccountSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    class Meta:
+        model = UserModel
+        fields = ("id", "username", "full_name", "role", "counter_pin", "is_active", "password")
+        read_only_fields = ("role",)
+
+    def create(self, validated_data):
+        raw_password = (
+            validated_data.pop("password", "")
+            or validated_data.get("counter_pin")
+            or "1234"
+        )
+        return UserModel.objects.create_user(
+            username=validated_data["username"],
+            password=raw_password,
+            full_name=validated_data.get("full_name", ""),
+            counter_pin=validated_data.get("counter_pin", ""),
+            is_active=validated_data.get("is_active", True),
+            role="USER",
+        )
+
+    def update(self, instance, validated_data):
+        raw_password = validated_data.pop("password", "")
+        for attr, val in validated_data.items():
+            setattr(instance, attr, val)
+        if raw_password:
+            instance.set_password(raw_password)
+        instance.save()
+        return instance
 
 
 class MenuItemSerializer(serializers.ModelSerializer):
