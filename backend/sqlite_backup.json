@@ -1,0 +1,1431 @@
+[
+{
+  "model": "pos.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$DeYA9EKzPn3TvKCdiI4Qxf$Znf7+87gZb+O2fTkM9bb0bhAIons+Y9BA+IZEbwgfAA=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "ameen",
+    "first_name": "",
+    "last_name": "",
+    "email": "ameen@gmail.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-02T12:14:17.026Z",
+    "role": "USER",
+    "full_name": "",
+    "counter_pin": "1234",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "pos.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$PZpo12BZnERo4G4JeZLLAt$OS5PBHN/Cu5Zg0F+cvyr+Gst2ma2xHMrA/1Ll+1PqJg=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-03T04:41:41.880Z",
+    "role": "ADMIN",
+    "full_name": "Parunthumpara Owner",
+    "counter_pin": "",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "pos.user",
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$mCJlv0zrGqe8A3gxiOtXTt$s6+GzBWqd6gP2Tmzi0awrnoRa4g59cRbr34zE7inFQ0=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "ami",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-03T04:53:32.309Z",
+    "role": "USER",
+    "full_name": "ameen k nejeeb",
+    "counter_pin": "1234",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 1,
+  "fields": {
+    "name": "pqoew8uroeiwrpqoewur",
+    "category": "JUICE",
+    "price": "199.00",
+    "est_unit_cost": "0.00",
+    "image": "",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": false
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 3,
+  "fields": {
+    "name": "chocolate shake",
+    "category": "THICK SHAKE",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/chocolate_shake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 4,
+  "fields": {
+    "name": "coconut shake",
+    "category": "THICK SHAKE",
+    "price": "80.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/coco_shake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 5,
+  "fields": {
+    "name": "Watermelon Juice",
+    "category": "JUICE",
+    "price": "60.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/wattermelon_juice.png",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 6,
+  "fields": {
+    "name": "Orange Juice",
+    "category": "JUICE",
+    "price": "60.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Orange_juice.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 7,
+  "fields": {
+    "name": "brownie cake",
+    "category": "BAKERY",
+    "price": "50.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Brownies_cake.jpg",
+    "track_batch_stock": true,
+    "current_stock": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 8,
+  "fields": {
+    "name": "black forest cake",
+    "category": "BAKERY",
+    "price": "60.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/black_forest_cake.avif",
+    "track_batch_stock": true,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 9,
+  "fields": {
+    "name": "Classic Mint Mojito",
+    "category": "MOJITO",
+    "price": "70.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/classic_mint_mojito.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 10,
+  "fields": {
+    "name": "Green Apple Mojito",
+    "category": "MOJITO",
+    "price": "70.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/green_apple_mojito.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 11,
+  "fields": {
+    "name": "Blue Lagoon Mojito",
+    "category": "MOJITO",
+    "price": "70.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/blue_lagoon_mojito.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 12,
+  "fields": {
+    "name": "Strawberry Mojito",
+    "category": "MOJITO",
+    "price": "70.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/strawberry_mojito.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 13,
+  "fields": {
+    "name": "Watermelon Mojito",
+    "category": "MOJITO",
+    "price": "70.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/watermelon_mojito.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 14,
+  "fields": {
+    "name": "Pinapple_Mojito",
+    "category": "MOJITO",
+    "price": "70.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/pinapple_mojito.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 15,
+  "fields": {
+    "name": "Chikku Milkshake",
+    "category": "CLASSIC MILKSHAKES",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Chikku_Milkshake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 16,
+  "fields": {
+    "name": "Mango Milkshake",
+    "category": "CLASSIC MILKSHAKES",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Mango_Milkshake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 17,
+  "fields": {
+    "name": "Pappaya Milkshake",
+    "category": "CLASSIC MILKSHAKES",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Pappaya_Milkshake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 18,
+  "fields": {
+    "name": "Avacado Milkshake",
+    "category": "CLASSIC MILKSHAKES",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Avacado_Milkshake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 19,
+  "fields": {
+    "name": "Vanilla Milkshake",
+    "category": "THICK SHAKE",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Vanilla_Milkshake.webp",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 20,
+  "fields": {
+    "name": "Oreo Shake",
+    "category": "THICK SHAKE",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Oreo_Shake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 21,
+  "fields": {
+    "name": "Kitkat Shake",
+    "category": "THICK SHAKE",
+    "price": "120.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Kitkat_Shake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 22,
+  "fields": {
+    "name": "Strawberry Shake",
+    "category": "THICK SHAKE",
+    "price": "100.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Strawberry_Shake.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 23,
+  "fields": {
+    "name": "classic cold coffee",
+    "category": "COLD COFFEE",
+    "price": "60.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/classic_cold_coffee.jpeg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 24,
+  "fields": {
+    "name": "Normal Tea",
+    "category": "TEA",
+    "price": "20.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Normal_Tea.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 25,
+  "fields": {
+    "name": "Milk Coffee",
+    "category": "TEA",
+    "price": "20.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Milk_Coffee.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 26,
+  "fields": {
+    "name": "Lemon Tea",
+    "category": "TEA",
+    "price": "25.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Lemon_Tea.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.menuitem",
+  "pk": 27,
+  "fields": {
+    "name": "Normal Tea",
+    "category": "TEA",
+    "price": "15.00",
+    "est_unit_cost": "0.00",
+    "image": "menu_items/Tea.jpg",
+    "track_batch_stock": false,
+    "current_stock": 0,
+    "is_active": true
+  }
+},
+{
+  "model": "pos.staffshift",
+  "pk": 1,
+  "fields": {
+    "staff": [
+      "ameen"
+    ],
+    "opened_at": "2026-12-02T14:02:36.927Z",
+    "closed_at": "2026-12-03T08:02:59.241Z",
+    "opening_cash": "2000.00",
+    "declared_closing_cash": "5800.00",
+    "expected_cash": "3809.00",
+    "expected_online": "1890.00",
+    "is_open": false
+  }
+},
+{
+  "model": "pos.staffshift",
+  "pk": 2,
+  "fields": {
+    "staff": [
+      "ameen"
+    ],
+    "opened_at": "2026-12-03T08:11:27.624Z",
+    "closed_at": null,
+    "opening_cash": "2000.00",
+    "declared_closing_cash": null,
+    "expected_cash": "670.00",
+    "expected_online": "850.00",
+    "is_open": true
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 1,
+  "fields": {
+    "bill_number": "PJB-261202140237",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "199.00",
+    "cash_tendered": "500.00",
+    "note": "",
+    "created_at": "2026-12-02T14:02:37.075Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 2,
+  "fields": {
+    "bill_number": "PJB-261203063159",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "ONLINE",
+    "status": "COMPLETED",
+    "total_amount": "530.00",
+    "cash_tendered": "530.00",
+    "note": "",
+    "created_at": "2026-12-03T06:31:59.766Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 3,
+  "fields": {
+    "bill_number": "PJB-261203063509",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "780.00",
+    "cash_tendered": "780.00",
+    "note": "",
+    "created_at": "2026-12-03T06:35:09.094Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 4,
+  "fields": {
+    "bill_number": "PJB-261203063717",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "730.00",
+    "cash_tendered": "1000.00",
+    "note": "",
+    "created_at": "2026-12-03T06:37:17.107Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 5,
+  "fields": {
+    "bill_number": "PJB-261203065257",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "1260.00",
+    "cash_tendered": "1500.00",
+    "note": "",
+    "created_at": "2026-12-03T06:52:57.950Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 6,
+  "fields": {
+    "bill_number": "PJB-261203065421",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "VOIDED",
+    "total_amount": "2150.00",
+    "cash_tendered": "2200.00",
+    "note": "avacado (no sugar), pappaya milkshake (light sugar)",
+    "created_at": "2026-12-03T06:54:21.466Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 7,
+  "fields": {
+    "bill_number": "PJB-261203072149",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "ONLINE",
+    "status": "COMPLETED",
+    "total_amount": "1360.00",
+    "cash_tendered": "1360.00",
+    "note": "",
+    "created_at": "2026-12-03T07:21:49.678Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 8,
+  "fields": {
+    "bill_number": "PJB-261203074950",
+    "shift": 1,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "840.00",
+    "cash_tendered": "1000.00",
+    "note": "",
+    "created_at": "2026-12-03T07:49:50.077Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 9,
+  "fields": {
+    "bill_number": "PJB-261203081207",
+    "shift": 2,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "420.00",
+    "cash_tendered": "500.00",
+    "note": "",
+    "created_at": "2026-12-03T08:12:07.644Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 10,
+  "fields": {
+    "bill_number": "PJB-261203081447",
+    "shift": 2,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "100.00",
+    "cash_tendered": "500.00",
+    "note": "",
+    "created_at": "2026-12-03T08:14:47.035Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 11,
+  "fields": {
+    "bill_number": "PJB-261203081601",
+    "shift": 2,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "ONLINE",
+    "status": "COMPLETED",
+    "total_amount": "250.00",
+    "cash_tendered": "250.00",
+    "note": "",
+    "created_at": "2026-12-03T08:16:01.589Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 12,
+  "fields": {
+    "bill_number": "PJB-261203082215",
+    "shift": 2,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "ONLINE",
+    "status": "COMPLETED",
+    "total_amount": "600.00",
+    "cash_tendered": "600.00",
+    "note": "",
+    "created_at": "2026-12-03T08:22:15.661Z"
+  }
+},
+{
+  "model": "pos.order",
+  "pk": 13,
+  "fields": {
+    "bill_number": "PJB-261203083259",
+    "shift": 2,
+    "cashier": [
+      "ameen"
+    ],
+    "payment_mode": "CASH",
+    "status": "COMPLETED",
+    "total_amount": "150.00",
+    "cash_tendered": "500.00",
+    "note": "",
+    "created_at": "2026-12-03T08:32:59.885Z"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "menu_item": 1,
+    "quantity": 1,
+    "unit_price": "199.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "menu_item": 16,
+    "quantity": 1,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 3,
+  "fields": {
+    "order": 2,
+    "menu_item": 17,
+    "quantity": 1,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 4,
+  "fields": {
+    "order": 2,
+    "menu_item": 23,
+    "quantity": 1,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 5,
+  "fields": {
+    "order": 2,
+    "menu_item": 8,
+    "quantity": 2,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 6,
+  "fields": {
+    "order": 2,
+    "menu_item": 7,
+    "quantity": 1,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 7,
+  "fields": {
+    "order": 2,
+    "menu_item": 24,
+    "quantity": 5,
+    "unit_price": "20.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 8,
+  "fields": {
+    "order": 3,
+    "menu_item": 24,
+    "quantity": 5,
+    "unit_price": "20.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 9,
+  "fields": {
+    "order": 3,
+    "menu_item": 18,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 10,
+  "fields": {
+    "order": 3,
+    "menu_item": 17,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 11,
+  "fields": {
+    "order": 3,
+    "menu_item": 13,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 12,
+  "fields": {
+    "order": 3,
+    "menu_item": 10,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 13,
+  "fields": {
+    "order": 4,
+    "menu_item": 10,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 14,
+  "fields": {
+    "order": 4,
+    "menu_item": 13,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 15,
+  "fields": {
+    "order": 4,
+    "menu_item": 6,
+    "quantity": 3,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 16,
+  "fields": {
+    "order": 4,
+    "menu_item": 8,
+    "quantity": 2,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 17,
+  "fields": {
+    "order": 4,
+    "menu_item": 7,
+    "quantity": 1,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 18,
+  "fields": {
+    "order": 4,
+    "menu_item": 24,
+    "quantity": 5,
+    "unit_price": "20.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 19,
+  "fields": {
+    "order": 5,
+    "menu_item": 18,
+    "quantity": 1,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 20,
+  "fields": {
+    "order": 5,
+    "menu_item": 7,
+    "quantity": 5,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 21,
+  "fields": {
+    "order": 5,
+    "menu_item": 11,
+    "quantity": 3,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 22,
+  "fields": {
+    "order": 5,
+    "menu_item": 10,
+    "quantity": 3,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 23,
+  "fields": {
+    "order": 5,
+    "menu_item": 13,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 24,
+  "fields": {
+    "order": 5,
+    "menu_item": 12,
+    "quantity": 5,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 25,
+  "fields": {
+    "order": 6,
+    "menu_item": 8,
+    "quantity": 10,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 26,
+  "fields": {
+    "order": 6,
+    "menu_item": 7,
+    "quantity": 5,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 27,
+  "fields": {
+    "order": 6,
+    "menu_item": 18,
+    "quantity": 3,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 28,
+  "fields": {
+    "order": 6,
+    "menu_item": 17,
+    "quantity": 3,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 29,
+  "fields": {
+    "order": 6,
+    "menu_item": 11,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 30,
+  "fields": {
+    "order": 6,
+    "menu_item": 10,
+    "quantity": 3,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 31,
+  "fields": {
+    "order": 6,
+    "menu_item": 13,
+    "quantity": 3,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 32,
+  "fields": {
+    "order": 6,
+    "menu_item": 14,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 33,
+  "fields": {
+    "order": 7,
+    "menu_item": 18,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 34,
+  "fields": {
+    "order": 7,
+    "menu_item": 17,
+    "quantity": 1,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 35,
+  "fields": {
+    "order": 7,
+    "menu_item": 7,
+    "quantity": 2,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 36,
+  "fields": {
+    "order": 7,
+    "menu_item": 8,
+    "quantity": 2,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 37,
+  "fields": {
+    "order": 7,
+    "menu_item": 23,
+    "quantity": 1,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 38,
+  "fields": {
+    "order": 7,
+    "menu_item": 5,
+    "quantity": 1,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 39,
+  "fields": {
+    "order": 7,
+    "menu_item": 13,
+    "quantity": 2,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 40,
+  "fields": {
+    "order": 7,
+    "menu_item": 24,
+    "quantity": 4,
+    "unit_price": "20.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 41,
+  "fields": {
+    "order": 7,
+    "menu_item": 21,
+    "quantity": 2,
+    "unit_price": "120.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 42,
+  "fields": {
+    "order": 7,
+    "menu_item": 20,
+    "quantity": 1,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 43,
+  "fields": {
+    "order": 7,
+    "menu_item": 4,
+    "quantity": 2,
+    "unit_price": "80.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 44,
+  "fields": {
+    "order": 8,
+    "menu_item": 8,
+    "quantity": 2,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 45,
+  "fields": {
+    "order": 8,
+    "menu_item": 7,
+    "quantity": 2,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 46,
+  "fields": {
+    "order": 8,
+    "menu_item": 18,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 47,
+  "fields": {
+    "order": 8,
+    "menu_item": 23,
+    "quantity": 1,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 48,
+  "fields": {
+    "order": 8,
+    "menu_item": 10,
+    "quantity": 1,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 49,
+  "fields": {
+    "order": 8,
+    "menu_item": 13,
+    "quantity": 1,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 50,
+  "fields": {
+    "order": 8,
+    "menu_item": 14,
+    "quantity": 1,
+    "unit_price": "70.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 51,
+  "fields": {
+    "order": 8,
+    "menu_item": 26,
+    "quantity": 2,
+    "unit_price": "25.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 52,
+  "fields": {
+    "order": 8,
+    "menu_item": 24,
+    "quantity": 5,
+    "unit_price": "20.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 53,
+  "fields": {
+    "order": 9,
+    "menu_item": 8,
+    "quantity": 7,
+    "unit_price": "60.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 54,
+  "fields": {
+    "order": 10,
+    "menu_item": 7,
+    "quantity": 2,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 55,
+  "fields": {
+    "order": 11,
+    "menu_item": 7,
+    "quantity": 5,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 56,
+  "fields": {
+    "order": 12,
+    "menu_item": 18,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 57,
+  "fields": {
+    "order": 12,
+    "menu_item": 17,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 58,
+  "fields": {
+    "order": 12,
+    "menu_item": 16,
+    "quantity": 2,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 59,
+  "fields": {
+    "order": 13,
+    "menu_item": 17,
+    "quantity": 1,
+    "unit_price": "100.00"
+  }
+},
+{
+  "model": "pos.orderitem",
+  "pk": 60,
+  "fields": {
+    "order": 13,
+    "menu_item": 7,
+    "quantity": 1,
+    "unit_price": "50.00"
+  }
+},
+{
+  "model": "pos.voidrequest",
+  "pk": 1,
+  "fields": {
+    "order": 6,
+    "requested_by": [
+      "ameen"
+    ],
+    "reason": "Order Cancelled Before Prep: one avacado customer cancelled the order, 80 loss",
+    "status": "APPROVED",
+    "reviewed_by": [
+      "admin"
+    ],
+    "created_at": "2026-12-03T06:55:38.842Z",
+    "reviewed_at": "2026-12-03T07:20:35.444Z"
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 1,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 2,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 3,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 4,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 5,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 7,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 8,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 9,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+},
+{
+  "model": "pos.shopexpense",
+  "pk": 10,
+  "fields": {
+    "category": "PULP",
+    "title": "2.5kg",
+    "amount": "500.00",
+    "payment_mode": "CASH",
+    "expense_date": "2026-12-03",
+    "recorded_by": [
+      "admin"
+    ],
+    "notes": ""
+  }
+}
+]
