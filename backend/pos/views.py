@@ -31,6 +31,21 @@ from .serializers import (
     VoidRequestSerializer,
 )
 
+import cloudinary.uploader
+from django.conf import settings
+
+
+def _upload_menu_image(request):
+    uploaded_file = request.FILES.get("image")
+    if not uploaded_file or not getattr(settings, "CLOUDINARY_CLOUD_NAME", None):
+        return None
+    upload_result = cloudinary.uploader.upload(
+        uploaded_file,
+        folder="the-mist-point/menu",
+        overwrite=True,
+        invalidate=True,
+    )
+    return upload_result.get("secure_url")
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -71,6 +86,41 @@ class MenuItemViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return [IsStaffOrAdmin()]
         return [IsAdminRole()]
+
+    def _build_payload(self, request):
+        payload = {}
+        for key, value in request.data.items():
+            if key == "image" and hasattr(value, "read"):
+                continue
+            payload[key] = value
+
+        secure_url = _upload_menu_image(request)
+        if secure_url:
+            payload["image"] = secure_url
+        return payload
+
+    def create(self, request, *args, **kwargs):
+        payload = self._build_payload(request)
+        serializer = self.get_serializer(data=payload)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        payload = self._build_payload(request)
+        serializer = self.get_serializer(instance, data=payload, partial=False)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        payload = self._build_payload(request)
+        serializer = self.get_serializer(instance, data=payload, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -136,7 +186,6 @@ class MenuItemViewSet(viewsets.ModelViewSet):
             "deleted_count": deleted_count,
             "archived_count": archived_count,
         })
-
 
 class BakeryBatchViewSet(viewsets.ModelViewSet):
     queryset = BakeryBatch.objects.all().order_by("-created_at")
