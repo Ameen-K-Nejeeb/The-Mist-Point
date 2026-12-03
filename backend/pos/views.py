@@ -96,7 +96,7 @@ class MenuItemViewSet(viewsets.ModelViewSet):
 
         secure_url = _upload_menu_image(request)
         if secure_url:
-            payload["image"] = secure_url
+            payload["image_url"] = secure_url
         return payload
 
     def create(self, request, *args, **kwargs):

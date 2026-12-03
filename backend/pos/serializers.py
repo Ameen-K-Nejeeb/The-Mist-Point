@@ -63,10 +63,14 @@ class MenuItemSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def get_image_url(self, obj):
+        if obj.image_url:
+            return obj.image_url
         if not obj.image:
             return None
         request = self.context.get("request")
         url = obj.image.url
+        if url.startswith("http://") or url.startswith("https://"):
+            return url
         return request.build_absolute_uri(url) if request else f"http://127.0.0.1:8000{url}"
 
 
@@ -78,15 +82,7 @@ class BakeryBatchSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ("remaining_qty", "created_by", "created_at")
 
-class StaffShiftSerializer(serializers.ModelSerializer):
-    staff_name = serializers.CharField(source="staff.username", read_only=True)
-    staff_full_name = serializers.CharField(source="staff.full_name", read_only=True)
 
-    class Meta:
-        model = StaffShift
-        fields = "__all__"
-
-        
 class StaffShiftSerializer(serializers.ModelSerializer):
     staff_name = serializers.CharField(source="staff.username", read_only=True)
     cash_variance = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)

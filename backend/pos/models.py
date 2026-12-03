@@ -54,6 +54,7 @@ class MenuItem(models.Model):
     price = models.DecimalField(max_digits=8, decimal_places=2)
     est_unit_cost = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     image = models.ImageField(upload_to="menu_items/", null=True, blank=True)
+    image_url = models.URLField(max_length=500, blank=True, null=True)
     track_batch_stock = models.BooleanField(default=False)
     current_stock = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
