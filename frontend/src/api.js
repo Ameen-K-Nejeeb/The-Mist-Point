@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
+  baseURL: `${API_ORIGIN}/api`,
   timeout: 10000,
 });
 
@@ -18,11 +20,8 @@ let failedQueue = [];
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
+    if (error) prom.reject(error);
+    else prom.resolve(token);
   });
   failedQueue = [];
 };
@@ -61,7 +60,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const res = await axios.post("http://127.0.0.1:8000/api/token/refresh/", {
+        const res = await axios.post(`${API_ORIGIN}/api/token/refresh/`, {
           refresh: refreshToken,
         });
         const nextAccess = res.data.access;

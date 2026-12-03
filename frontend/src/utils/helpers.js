@@ -1,4 +1,7 @@
-export const BACKEND_ORIGIN = "http://127.0.0.1:8000";
+export const BACKEND_ORIGIN = (
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+).replace(/\/$/, "");
+
 export const BASE_CATEGORIES = ["BAKERY", "JUICE", "SHAKE", "COMBO"];
 
 export function resolveMenuImage(item) {

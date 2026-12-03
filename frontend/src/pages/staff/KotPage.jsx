@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api";
 import ReceiptModal from "../../components/ReceiptModal.jsx";
 
-export default function KotPage() {
+export default function KotPage({ blePrinter, onBlePrint }) {
   const [orders, setOrders] = useState([]);
   const [filterMode, setFilterMode] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -86,6 +86,8 @@ export default function KotPage() {
       <ReceiptModal
         order={receiptModal.order}
         type={receiptModal.type}
+        blePrinter={blePrinter}
+        onBlePrint={onBlePrint}
         onClose={() => setReceiptModal({ order: null, type: "BILL" })}
       />
     </div>

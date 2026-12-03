@@ -4,7 +4,7 @@ import api from "../../api";
 import ReceiptModal from "../../components/ReceiptModal.jsx";
 import { resolveMenuImage } from "../../utils/helpers";
 
-export default function PosPage() {
+export default function PosPage({ blePrinter, onBlePrint }) {
   const [menuItems, setMenuItems] = useState([]);
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
@@ -325,6 +325,8 @@ export default function PosPage() {
       <ReceiptModal
         order={receiptModal.order}
         type={receiptModal.type}
+        blePrinter={blePrinter}
+        onBlePrint={onBlePrint}
         onClose={() => setReceiptModal({ order: null, type: "BILL" })}
       />
     </>

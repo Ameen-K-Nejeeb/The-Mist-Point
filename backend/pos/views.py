@@ -1,6 +1,6 @@
 from decimal import Decimal
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Sum,Count
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from rest_framework import status, viewsets
@@ -8,6 +8,8 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from datetime import timedelta
+
 from .models import (
     BakeryBatch,
     MenuItem,
@@ -174,13 +176,24 @@ class StaffShiftViewSet(viewsets.ModelViewSet):
         shift = self.get_object()
         declared = Decimal(str(request.data.get("declared_closing_cash", "0")))
         shift.declared_closing_cash = declared
-        shift.closed_at = timezone.now()
+        if not shift.closed_at:
+            shift.closed_at = timezone.now()
         shift.is_open = False
         shift.save()
         if request.user.role == "ADMIN":
             return Response(StaffShiftSerializer(shift).data)
-        return Response({"status": "Shift closed and submitted for owner audit."})
+        return Response({
+            "status": "Blind shift close saved and submitted for owner audit.",
+            "declared_closing_cash": float(shift.declared_closing_cash),
+        })
 
+    @action(detail=True, methods=["post"], permission_classes=[IsAdminRole])
+    def reopen(self, request, pk=None):
+        shift = self.get_object()
+        shift.is_open = True
+        shift.closed_at = None
+        shift.save()
+        return Response(StaffShiftSerializer(shift).data)
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all().order_by("-created_at")
@@ -299,25 +312,193 @@ class ShopExpenseViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], permission_classes=[IsAdminRole])
     def profit_loss_summary(self, request):
-        completed = Order.objects.filter(status="COMPLETED")
+        period = str(request.query_params.get("period", "today")).strip().lower()
+        now = timezone.localtime(timezone.now())
+        today = now.date()
+
+        completed_orders = Order.objects.filter(status="COMPLETED")
+        expenses_qs = ShopExpense.objects.all()
+
+        if period == "today":
+            start_dt = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            completed_orders = completed_orders.filter(created_at__gte=start_dt)
+            expenses_qs = expenses_qs.filter(expense_date=today)
+        elif period == "week":
+            start_dt = (now - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+            completed_orders = completed_orders.filter(created_at__gte=start_dt)
+            expenses_qs = expenses_qs.filter(expense_date__gte=today - timedelta(days=6))
+        elif period == "month":
+            start_dt = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+            completed_orders = completed_orders.filter(created_at__gte=start_dt)
+            expenses_qs = expenses_qs.filter(expense_date__gte=today.replace(day=1))
+        else:
+            period = "all"
+
         cash_rev = (
-            completed.filter(payment_mode="CASH").aggregate(s=Sum("total_amount"))["s"]
+            completed_orders.filter(payment_mode="CASH").aggregate(s=Sum("total_amount"))["s"]
             or Decimal("0.00")
         )
         online_rev = (
-            completed.filter(payment_mode="ONLINE").aggregate(s=Sum("total_amount"))["s"]
+            completed_orders.filter(payment_mode="ONLINE").aggregate(s=Sum("total_amount"))["s"]
             or Decimal("0.00")
         )
         gross_rev = cash_rev + online_rev
-        total_expenses = ShopExpense.objects.aggregate(s=Sum("amount"))["s"] or Decimal("0.00")
+        total_expenses = expenses_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0.00")
         net_profit = gross_rev - total_expenses
-        margin_pct = round((net_profit / gross_rev) * 100, 1) if gross_rev > 0 else 0
+
+        margin_pct = round(float((net_profit / gross_rev) * 100), 2) if gross_rev > 0 else 0.0
+        cash_pct = round(float((cash_rev / gross_rev) * 100), 1) if gross_rev > 0 else 0.0
+        online_pct = round(float((online_rev / gross_rev) * 100), 1) if gross_rev > 0 else 0.0
+
+        expense_breakdown = list(
+            expenses_qs.values("category")
+            .annotate(total=Sum("amount"), count=Count("id"))
+            .order_by("-total")
+        )
+
+        # Build chart series based on selected period (today = hourly blocks, week = last 7 days, month/all = daily/monthly)
+        series = []
+        if period == "today":
+            all_today_orders = list(
+                Order.objects.filter(
+                    status="COMPLETED",
+                    created_at__gte=now.replace(hour=0, minute=0, second=0, microsecond=0),
+                )
+            )
+            all_today_exp = list(ShopExpense.objects.filter(expense_date=today))
+            for start_hr in range(6, 24, 3):
+                end_hr = start_hr + 2
+                label = f"{start_hr:02d}:00-{end_hr:02d}:59"
+                rev = sum(
+                    float(o.total_amount)
+                    for o in all_today_orders
+                    if start_hr <= timezone.localtime(o.created_at).hour <= end_hr
+                )
+                exp = sum(
+                    float(e.amount)
+                    for e in all_today_exp
+                    if getattr(e, "created_at", None)
+                    and start_hr <= timezone.localtime(e.created_at).hour <= end_hr
+                )
+                series.append({"label": label, "revenue": round(rev, 2), "expense": round(exp, 2)})
+        elif period == "week":
+            for offset in range(6, -1, -1):
+                day = today - timedelta(days=offset)
+                day_start = timezone.make_aware(
+                    timezone.datetime(day.year, day.month, day.day, 0, 0, 0)
+                )
+                day_end = day_start + timedelta(days=1)
+                rev = (
+                    Order.objects.filter(
+                        status="COMPLETED", created_at__gte=day_start, created_at__lt=day_end
+                    ).aggregate(s=Sum("total_amount"))["s"]
+                    or Decimal("0.00")
+                )
+                exp = (
+                    ShopExpense.objects.filter(expense_date=day).aggregate(s=Sum("amount"))["s"]
+                    or Decimal("0.00")
+                )
+                series.append({
+                    "label": day.strftime("%a %d"),
+                    "revenue": float(rev),
+                    "expense": float(exp),
+                })
+        elif period == "month":
+            for day_num in range(1, today.day + 1):
+                day = today.replace(day=day_num)
+                day_start = timezone.make_aware(
+                    timezone.datetime(day.year, day.month, day.day, 0, 0, 0)
+                )
+                day_end = day_start + timedelta(days=1)
+                rev = (
+                    Order.objects.filter(
+                        status="COMPLETED", created_at__gte=day_start, created_at__lt=day_end
+                    ).aggregate(s=Sum("total_amount"))["s"]
+                    or Decimal("0.00")
+                )
+                exp = (
+                    ShopExpense.objects.filter(expense_date=day).aggregate(s=Sum("amount"))["s"]
+                    or Decimal("0.00")
+                )
+                series.append({
+                    "label": f"{day_num:02d}",
+                    "revenue": float(rev),
+                    "expense": float(exp),
+                })
+        else:
+            # All time: last 6 months
+            for m_offset in range(5, -1, -1):
+                year = now.year
+                month = now.month - m_offset
+                while month <= 0:
+                    month += 12
+                    year -= 1
+                rev = (
+                    Order.objects.filter(
+                        status="COMPLETED", created_at__year=year, created_at__month=month
+                    ).aggregate(s=Sum("total_amount"))["s"]
+                    or Decimal("0.00")
+                )
+                exp = (
+                    ShopExpense.objects.filter(
+                        expense_date__year=year, expense_date__month=month
+                    ).aggregate(s=Sum("amount"))["s"]
+                    or Decimal("0.00")
+                )
+                label = timezone.datetime(year, month, 1).strftime("%b %y")
+                series.append({
+                    "label": label,
+                    "revenue": float(rev),
+                    "expense": float(exp),
+                })
+
+        # Most liked food & drinks in selected period from OrderItem
+        top_rows = list(
+            OrderItem.objects.filter(order__in=completed_orders)
+            .values("menu_item__id", "menu_item__name", "menu_item__category")
+            .annotate(
+                total_qty=Sum("quantity"),
+                total_sales=Sum("unit_price"),
+            )
+            .order_by("-total_qty")[:8]
+        )
+        # Note: if unit_price is per-unit, compute accurate line revenue in Python
+        item_stats = {}
+        for oi in OrderItem.objects.filter(order__in=completed_orders).select_related("menu_item"):
+            mid = oi.menu_item_id
+            if mid not in item_stats:
+                item_stats[mid] = {
+                    "id": mid,
+                    "name": oi.menu_item.name,
+                    "category": (oi.menu_item.category or "ITEM").upper(),
+                    "qty_sold": 0,
+                    "revenue": 0.0,
+                }
+            item_stats[mid]["qty_sold"] += int(oi.quantity)
+            item_stats[mid]["revenue"] += float(oi.unit_price) * int(oi.quantity)
+
+        top_items = sorted(item_stats.values(), key=lambda x: (-x["qty_sold"], -x["revenue"]))[:6]
 
         return Response({
-            "cash_revenue": cash_rev,
-            "online_revenue": online_rev,
-            "gross_revenue": gross_rev,
-            "total_expenses": total_expenses,
-            "net_profit": net_profit,
+            "period": period,
+            "cash_revenue": float(cash_rev),
+            "online_revenue": float(online_rev),
+            "gross_revenue": float(gross_rev),
+            "total_expenses": float(total_expenses),
+            "net_profit": float(net_profit),
             "margin_percent": margin_pct,
+            "cash_percent": cash_pct,
+            "online_percent": online_pct,
+            "order_count": completed_orders.count(),
+            "expense_count": expenses_qs.count(),
+            "expense_breakdown": [
+                {
+                    "category": row["category"],
+                    "total": float(row["total"] or 0),
+                    "count": row["count"],
+                }
+                for row in expense_breakdown
+            ],
+            "series": series,
+            "top_items": top_items,
         })

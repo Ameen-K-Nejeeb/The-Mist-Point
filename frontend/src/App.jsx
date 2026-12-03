@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import api from "./api";
+import { connectBle58mmPrinter, writeEscPosText } from "./utils/thermalPrinter";
 import RightCalculator from "./components/RightCalculator.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ProfitLossPage from "./pages/admin/ProfitLossPage.jsx";
@@ -10,6 +11,7 @@ import MenuPage from "./pages/admin/MenuPage.jsx";
 import LedgerPage from "./pages/admin/LedgerPage.jsx";
 import VoidsPage from "./pages/admin/VoidsPage.jsx";
 import StaffPage from "./pages/admin/StaffPage.jsx";
+import ShiftAuditPage from "./pages/admin/ShiftAuditPage.jsx";
 import PosPage from "./pages/staff/PosPage.jsx";
 import KotPage from "./pages/staff/KotPage.jsx";
 import ShiftVoidPage from "./pages/staff/ShiftVoidPage.jsx";
@@ -20,6 +22,10 @@ export default function App() {
   const [authNotice, setAuthNotice] = useState("");
   const [bootstrapping, setBootstrapping] = useState(true);
   const [calcOpen, setCalcOpen] = useState(false);
+
+  // Global 58mm BLE Printer State (persists across all staff routes)
+  const [blePrinter, setBlePrinter] = useState(null);
+  const [printerStatus, setPrinterStatus] = useState("Virtual 58mm Ready");
 
   const loadUser = async () => {
     const res = await api.get("/me/");
@@ -54,6 +60,22 @@ export default function App() {
     setCurrentUser(null);
   };
 
+  const handlePairBlePrinter = async () => {
+    try {
+      const connected = await connectBle58mmPrinter();
+      setBlePrinter(connected);
+      setPrinterStatus(`${connected.deviceName} Connected`);
+    } catch (err) {
+      setPrinterStatus("Virtual 58mm Ready");
+      window.alert(err.message);
+    }
+  };
+
+  const handleBlePrint = async (text) => {
+    if (!blePrinter?.characteristic) return;
+    await writeEscPosText(blePrinter.characteristic, text);
+  };
+
   if (bootstrapping) {
     return (
       <div className="min-h-screen bg-[#0B1F19] text-[#D4AF37] flex items-center justify-center text-sm font-bold">
@@ -78,6 +100,7 @@ export default function App() {
         { to: "/admin/expenses", label: "Expenses" },
         { to: "/admin/menu", label: "Menu & Batches" },
         { to: "/admin/ledger", label: "Payment Ledger" },
+        { to: "/admin/shifts", label: "Shift Audits" },
         { to: "/admin/voids", label: "Voids" },
         { to: "/admin/staff", label: "Staff & Users" },
       ]
@@ -100,6 +123,11 @@ export default function App() {
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#152822] text-[#D4AF37] border border-[#D4AF37]/40 font-bold">
                 {isAdmin ? "ADMIN" : "USER (STAFF)"}
               </span>
+              {!isAdmin && (
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                  {printerStatus}
+                </span>
+              )}
             </div>
             <div className="text-xs text-[#9FB3AC]">
               Signed in as {currentUser.full_name || currentUser.username} ({currentUser.username})
@@ -142,16 +170,31 @@ export default function App() {
                 <Route path="/admin/expenses" element={<ExpensesPage />} />
                 <Route path="/admin/menu" element={<MenuPage />} />
                 <Route path="/admin/ledger" element={<LedgerPage />} />
+                <Route path="/admin/shifts" element={<ShiftAuditPage />} />
                 <Route path="/admin/voids" element={<VoidsPage />} />
                 <Route path="/admin/staff" element={<StaffPage currentUser={currentUser} />} />
                 <Route path="*" element={<Navigate to="/admin/pnl" replace />} />
               </>
             ) : (
               <>
-                <Route path="/staff/pos" element={<PosPage />} />
-                <Route path="/staff/kot" element={<KotPage />} />
+                <Route
+                  path="/staff/pos"
+                  element={<PosPage blePrinter={blePrinter} onBlePrint={handleBlePrint} />}
+                />
+                <Route
+                  path="/staff/kot"
+                  element={<KotPage blePrinter={blePrinter} onBlePrint={handleBlePrint} />}
+                />
                 <Route path="/staff/shift" element={<ShiftVoidPage />} />
-                <Route path="/staff/settings" element={<SettingsPage />} />
+                <Route
+                  path="/staff/settings"
+                  element={
+                    <SettingsPage
+                      printerStatus={printerStatus}
+                      onPairPrinter={handlePairBlePrinter}
+                    />
+                  }
+                />
                 <Route path="*" element={<Navigate to="/staff/pos" replace />} />
               </>
             )}

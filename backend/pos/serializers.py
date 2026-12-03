@@ -78,7 +78,15 @@ class BakeryBatchSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ("remaining_qty", "created_by", "created_at")
 
+class StaffShiftSerializer(serializers.ModelSerializer):
+    staff_name = serializers.CharField(source="staff.username", read_only=True)
+    staff_full_name = serializers.CharField(source="staff.full_name", read_only=True)
 
+    class Meta:
+        model = StaffShift
+        fields = "__all__"
+
+        
 class StaffShiftSerializer(serializers.ModelSerializer):
     staff_name = serializers.CharField(source="staff.username", read_only=True)
     cash_variance = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
