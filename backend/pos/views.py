@@ -1,6 +1,11 @@
+import os
+from datetime import timedelta
 from decimal import Decimal
+
+import cloudinary.uploader
+from django.conf import settings
 from django.db import transaction
-from django.db.models import Sum,Count
+from django.db.models import Count, Sum
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from rest_framework import status, viewsets
@@ -8,7 +13,6 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from datetime import timedelta
 
 from .models import (
     BakeryBatch,
@@ -31,13 +35,13 @@ from .serializers import (
     VoidRequestSerializer,
 )
 
-import cloudinary.uploader
-from django.conf import settings
-
 
 def _upload_menu_image(request):
     uploaded_file = request.FILES.get("image")
-    if not uploaded_file or not getattr(settings, "CLOUDINARY_CLOUD_NAME", None):
+    cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME") or getattr(
+        settings, "CLOUDINARY_CLOUD_NAME", None
+    )
+    if not uploaded_file or not cloud_name:
         return None
     upload_result = cloudinary.uploader.upload(
         uploaded_file,
@@ -46,6 +50,7 @@ def _upload_menu_image(request):
         invalidate=True,
     )
     return upload_result.get("secure_url")
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -93,34 +98,37 @@ class MenuItemViewSet(viewsets.ModelViewSet):
             if key == "image" and hasattr(value, "read"):
                 continue
             payload[key] = value
-
-        secure_url = _upload_menu_image(request)
-        if secure_url:
-            payload["image_url"] = secure_url
         return payload
 
-    def create(self, request, *args, **kwargs):
+    def _save_item(self, request, instance=None, partial=False):
         payload = self._build_payload(request)
-        serializer = self.get_serializer(data=payload)
+        secure_url = _upload_menu_image(request)
+
+        serializer = self.get_serializer(
+            instance,
+            data=payload,
+            partial=partial,
+        )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        if secure_url:
+            serializer.save(image_url=secure_url)
+        else:
+            serializer.save()
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED if instance is None else status.HTTP_200_OK,
+        )
+
+    def create(self, request, *args, **kwargs):
+        return self._save_item(request, instance=None, partial=False)
 
     def update(self, request, *args, **kwargs):
-        instance = self.get_object()
-        payload = self._build_payload(request)
-        serializer = self.get_serializer(instance, data=payload, partial=False)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+        return self._save_item(request, instance=self.get_object(), partial=False)
 
     def partial_update(self, request, *args, **kwargs):
-        instance = self.get_object()
-        payload = self._build_payload(request)
-        serializer = self.get_serializer(instance, data=payload, partial=True)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+        return self._save_item(request, instance=self.get_object(), partial=True)
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -187,6 +195,7 @@ class MenuItemViewSet(viewsets.ModelViewSet):
             "archived_count": archived_count,
         })
 
+
 class BakeryBatchViewSet(viewsets.ModelViewSet):
     queryset = BakeryBatch.objects.all().order_by("-created_at")
     serializer_class = BakeryBatchSerializer
@@ -243,6 +252,7 @@ class StaffShiftViewSet(viewsets.ModelViewSet):
         shift.closed_at = None
         shift.save()
         return Response(StaffShiftSerializer(shift).data)
+
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all().order_by("-created_at")
