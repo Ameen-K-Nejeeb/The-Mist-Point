@@ -48,21 +48,20 @@ class User(AbstractUser):
     def __str__(self):
         return f"{self.username} [{self.role}]"
 
-
 class MenuItem(models.Model):
-    CATEGORY_CHOICES = (
-        ("JUICE", "Fresh Juice"),
-        ("SHAKE", "Milkshake"),
-        ("BAKERY", "Homemade Bakery"),
-        ("COMBO", "Combo"),
-    )
     name = models.CharField(max_length=120)
-    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
+    category = models.CharField(max_length=40, default="BAKERY")
     price = models.DecimalField(max_digits=8, decimal_places=2)
     est_unit_cost = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    image = models.ImageField(upload_to="menu_items/", null=True, blank=True)
     track_batch_stock = models.BooleanField(default=False)
     current_stock = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
+
+    def save(self, *args, **kwargs):
+        if self.category:
+            self.category = self.category.strip().upper()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} (₹{self.price})"

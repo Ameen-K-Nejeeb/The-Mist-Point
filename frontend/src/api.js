@@ -2,7 +2,7 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "http://127.0.0.1:8000/api",
-  timeout: 8000,
+  timeout: 10000,
 });
 
 api.interceptors.request.use((config) => {
@@ -12,5 +12,76 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    const status = error?.response?.status;
+
+    if (
+      status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes("/token/")
+    ) {
+      const refreshToken = localStorage.getItem("pjb_refresh_token");
+      if (!refreshToken) {
+        localStorage.removeItem("pjb_access_token");
+        window.dispatchEvent(new Event("pjb:auth-expired"));
+        return Promise.reject(error);
+      }
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((newToken) => {
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const res = await axios.post("http://127.0.0.1:8000/api/token/refresh/", {
+          refresh: refreshToken,
+        });
+        const nextAccess = res.data.access;
+        localStorage.setItem("pjb_access_token", nextAccess);
+        processQueue(null, nextAccess);
+        originalRequest.headers.Authorization = `Bearer ${nextAccess}`;
+        return api(originalRequest);
+      } catch (refreshErr) {
+        processQueue(refreshErr, null);
+        localStorage.removeItem("pjb_access_token");
+        localStorage.removeItem("pjb_refresh_token");
+        window.dispatchEvent(new Event("pjb:auth-expired"));
+        return Promise.reject(refreshErr);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default api;

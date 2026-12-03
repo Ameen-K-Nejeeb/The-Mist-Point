@@ -1,9 +1,11 @@
 from decimal import Decimal
 from django.db import transaction
 from django.db.models import Sum
+from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import (
@@ -40,19 +42,98 @@ def current_user_profile(request):
 
 
 class StaffAccountViewSet(viewsets.ModelViewSet):
-    queryset = User.objects.filter(role="USER").order_by("username")
+    queryset = User.objects.filter(role__in=("ADMIN", "USER")).order_by("role", "username")
     serializer_class = StaffAccountSerializer
     permission_classes = [IsAdminRole]
+
+    def partial_update(self, request, *args, **kwargs):
+        target_user = self.get_object()
+        if (
+            target_user.id == request.user.id
+            and "is_active" in request.data
+            and request.data["is_active"] is False
+        ):
+            return Response(
+                {"error": "You cannot disable your currently signed-in Admin account."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return super().partial_update(request, *args, **kwargs)
 
 
 class MenuItemViewSet(viewsets.ModelViewSet):
     queryset = MenuItem.objects.filter(is_active=True).order_by("category", "name")
     serializer_class = MenuItemSerializer
+    parser_classes = (MultiPartParser, FormParser, JSONParser)
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
             return [IsStaffOrAdmin()]
         return [IsAdminRole()]
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        try:
+            instance.delete()
+        except ProtectedError:
+            instance.is_active = False
+            instance.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=["post"], permission_classes=[IsAdminRole])
+    def rename_category(self, request):
+        old_cat = str(request.data.get("old_category", "")).strip().upper()
+        new_cat = str(request.data.get("new_category", "")).strip().upper()
+        if not old_cat or not new_cat:
+            return Response(
+                {"error": "Both old_category and new_category are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        updated_count = MenuItem.objects.filter(category__iexact=old_cat).update(category=new_cat)
+        return Response({
+            "old_category": old_cat,
+            "new_category": new_cat,
+            "updated_count": updated_count,
+        })
+
+    @action(detail=False, methods=["post"], permission_classes=[IsAdminRole])
+    def delete_category(self, request):
+        cat = str(request.data.get("category", "")).strip().upper()
+        reassign_to = str(request.data.get("reassign_to", "")).strip().upper()
+
+        if not cat:
+            return Response(
+                {"error": "category is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        items = MenuItem.objects.filter(category__iexact=cat, is_active=True)
+
+        if reassign_to and reassign_to != cat:
+            moved_count = items.update(category=reassign_to)
+            return Response({
+                "category": cat,
+                "action": "reassigned",
+                "reassign_to": reassign_to,
+                "affected_count": moved_count,
+            })
+
+        deleted_count = 0
+        archived_count = 0
+        for item in items:
+            try:
+                item.delete()
+                deleted_count += 1
+            except ProtectedError:
+                item.is_active = False
+                item.save()
+                archived_count += 1
+
+        return Response({
+            "category": cat,
+            "action": "deleted",
+            "deleted_count": deleted_count,
+            "archived_count": archived_count,
+        })
 
 
 class BakeryBatchViewSet(viewsets.ModelViewSet):
@@ -104,8 +185,11 @@ class StaffShiftViewSet(viewsets.ModelViewSet):
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Order.objects.all().order_by("-created_at")
     serializer_class = OrderSerializer
-    permission_classes = [IsStaffOrAdmin]
-    http_method_names = ["get", "post"]
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update", "destroy"):
+            return [IsAdminRole()]
+        return [IsStaffOrAdmin()]
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):
@@ -116,7 +200,10 @@ class OrderViewSet(viewsets.ModelViewSet):
         items_payload = request.data.get("items", [])
         payment_mode = request.data.get("payment_mode")
         if payment_mode not in ("CASH", "ONLINE") or not items_payload:
-            return Response({"error": "Valid payment_mode (CASH/ONLINE) and items required."}, status=400)
+            return Response(
+                {"error": "Valid payment_mode (CASH/ONLINE) and items required."},
+                status=400,
+            )
 
         total = Decimal("0.00")
         bill_no = f"PJB-{timezone.now().strftime('%y%m%d%H%M%S')}"
@@ -167,7 +254,11 @@ class OrderViewSet(viewsets.ModelViewSet):
 class VoidRequestViewSet(viewsets.ModelViewSet):
     queryset = VoidRequest.objects.all().order_by("-created_at")
     serializer_class = VoidRequestSerializer
-    permission_classes = [IsStaffOrAdmin]
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update", "destroy"):
+            return [IsAdminRole()]
+        return [IsStaffOrAdmin()]
 
     def perform_create(self, serializer):
         void_req = serializer.save(requested_by=self.request.user)

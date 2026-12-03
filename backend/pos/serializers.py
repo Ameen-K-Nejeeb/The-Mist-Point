@@ -7,41 +7,67 @@ UserModel = get_user_model()
 
 class StaffAccountSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    role = serializers.ChoiceField(choices=("ADMIN", "USER"), required=False, default="USER")
 
     class Meta:
         model = UserModel
-        fields = ("id", "username", "full_name", "role", "counter_pin", "is_active", "password")
-        read_only_fields = ("role",)
+        fields = (
+            "id",
+            "username",
+            "full_name",
+            "role",
+            "counter_pin",
+            "is_active",
+            "password",
+        )
 
     def create(self, validated_data):
+        role = validated_data.get("role", "USER")
         raw_password = (
             validated_data.pop("password", "")
             or validated_data.get("counter_pin")
             or "1234"
         )
-        return UserModel.objects.create_user(
-            username=validated_data["username"],
-            password=raw_password,
-            full_name=validated_data.get("full_name", ""),
-            counter_pin=validated_data.get("counter_pin", ""),
+        user = UserModel(
+            username=validated_data["username"].strip(),
+            full_name=validated_data.get("full_name", "").strip(),
+            counter_pin=validated_data.get("counter_pin", "").strip(),
             is_active=validated_data.get("is_active", True),
-            role="USER",
+            role=role,
+            is_staff=(role == "ADMIN"),
+            is_superuser=False,
         )
+        user.set_password(raw_password)
+        user.save()
+        return user
 
     def update(self, instance, validated_data):
         raw_password = validated_data.pop("password", "")
         for attr, val in validated_data.items():
             setattr(instance, attr, val)
+
+        if "role" in validated_data:
+            instance.is_staff = instance.role == "ADMIN"
+
         if raw_password:
             instance.set_password(raw_password)
+
         instance.save()
         return instance
 
-
 class MenuItemSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
     class Meta:
         model = MenuItem
         fields = "__all__"
+
+    def get_image_url(self, obj):
+        if not obj.image:
+            return None
+        request = self.context.get("request")
+        url = obj.image.url
+        return request.build_absolute_uri(url) if request else f"http://127.0.0.1:8000{url}"
 
 
 class BakeryBatchSerializer(serializers.ModelSerializer):
