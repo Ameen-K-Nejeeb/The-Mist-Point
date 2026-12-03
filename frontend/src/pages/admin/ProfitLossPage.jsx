@@ -377,3 +377,7 @@ export default function ProfitLossPage({ onExportCsv }) {
     </div>
   );
 }
+
+
+
+
