@@ -8,7 +8,7 @@ function padColumns(left, right) {
 }
 
 export function format58mmSlip(order, type = "BILL", shopInfo = {}) {
-  const shopName = shopInfo.name || "PARUNTHUMPARA JUICE & BAKE";
+  const shopName = shopInfo.name || "The Mist Point";
   const location = shopInfo.location || "Hilltop Main Rd, Parunthumpara";
   const nowStr = new Date().toLocaleString("en-IN", {
     day: "2-digit",
