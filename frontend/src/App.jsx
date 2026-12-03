@@ -118,7 +118,7 @@ export default function App() {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-base lg:text-lg">
-                Parunthumpara Juice &amp; Bake
+                The Mist Point
               </span>
               <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#152822] text-[#D4AF37] border border-[#D4AF37]/40 font-bold">
                 {isAdmin ? "ADMIN" : "USER (STAFF)"}

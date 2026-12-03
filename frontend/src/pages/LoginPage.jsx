@@ -50,7 +50,7 @@ export default function LoginPage({ onLoginSuccess, initialError = "" }) {
           <div className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold">
             Parunthumpara • Idukki, Kerala
           </div>
-          <h1 className="text-2xl font-extrabold">Parunthumpara Juice &amp; Bake</h1>
+          <h1 className="text-2xl font-extrabold">The Mist Point</h1>
           <p className="text-xs text-[#9FB3AC]">
             Sign in with your assigned Admin or Counter Staff credentials.
           </p>
