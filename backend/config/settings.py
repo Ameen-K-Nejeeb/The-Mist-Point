@@ -26,7 +26,7 @@ if os.environ.get("CLOUDINARY_CLOUD_NAME"):
         api_secret=os.environ.get("CLOUDINARY_API_SECRET", ""),
         secure=True,
     )
-    
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -71,12 +71,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "corsheaders",
+    # third-party apps
     "rest_framework",
-    "pos",
-
-    "django.contrib.staticfiles",
+    "rest_framework_simplejwt",
+    "corsheaders",
     "cloudinary",
+    # local apps
+    "pos",
 ]
 
 CLOUDINARY_STORAGE = {
@@ -88,7 +89,7 @@ CLOUDINARY_STORAGE = {
 if os.environ.get("CLOUDINARY_CLOUD_NAME"):
     STORAGES = {
         "default": {
-            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
         },
         "staticfiles": {
             "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
