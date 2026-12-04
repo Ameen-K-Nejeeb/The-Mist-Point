@@ -121,29 +121,63 @@ export default function PosPage({ blePrinter, onBlePrint }) {
 
   const settleTicket = async (mode) => {
     if (cart.length === 0) return;
+    const safeFloat =
+      openingFloat === "" || Number.isNaN(Number(openingFloat))
+        ? "0"
+        : String(Number(openingFloat));
+
     try {
-      const shiftRes = await api.post("/shifts/open_shift/", {
-        opening_cash: openingFloat || "0",
-      });
-      if (shiftRes?.data?.opening_cash !== undefined) {
-        const syncedVal = String(Number(shiftRes.data.opening_cash));
-        setOpeningFloat(syncedVal);
-        localStorage.setItem(FLOAT_STORAGE_KEY, syncedVal);
+      try {
+        const shiftRes = await api.post("/shifts/open_shift/", {
+          opening_cash: safeFloat,
+        });
+        if (shiftRes?.data?.opening_cash !== undefined) {
+          const syncedVal = String(Number(shiftRes.data.opening_cash));
+          setOpeningFloat(syncedVal);
+          localStorage.setItem(FLOAT_STORAGE_KEY, syncedVal);
+        }
+      } catch (shiftErr) {
+        if (shiftErr?.response?.status === 405) {
+          const shiftsRes = await api.get("/shifts/");
+          const list = Array.isArray(shiftsRes.data)
+            ? shiftsRes.data
+            : shiftsRes.data?.results || [];
+          const hasOpenShift = list.some((s) => s.is_open);
+          if (!hasOpenShift) {
+            throw shiftErr;
+          }
+        } else {
+          throw shiftErr;
+        }
       }
 
       const res = await api.post("/orders/", {
         payment_mode: mode,
-        cash_tendered: mode === "CASH" ? Math.max(tenderedNum, subtotal) : subtotal,
-        note: kitchenNote,
-        items: cart.map((c) => ({ menu_item_id: c.menu_item_id, quantity: c.quantity })),
+        cash_tendered:
+          mode === "CASH"
+            ? Number(Math.max(tenderedNum, subtotal).toFixed(2))
+            : Number(subtotal.toFixed(2)),
+        note: kitchenNote.trim(),
+        items: cart.map((c) => ({
+          menu_item_id: c.menu_item_id,
+          quantity: Number(c.quantity),
+        })),
       });
+
       setTicketNumber((n) => n + 1);
       setCart([]);
       setKitchenNote("");
       setReceiptModal({ order: res.data, type: "BILL" });
       await loadMenu();
     } catch (err) {
-      window.alert(err?.response?.data?.error || "Order settlement failed.");
+      const data = err?.response?.data;
+      const message =
+        data?.error ||
+        data?.detail ||
+        (typeof data === "string" ? data : null) ||
+        err?.message ||
+        "Order settlement failed.";
+      window.alert(message);
     }
   };
 

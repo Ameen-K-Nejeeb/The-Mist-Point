@@ -14,6 +14,8 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from decimal import Decimal, InvalidOperation
+
 from .models import (
     BakeryBatch,
     MenuItem,
@@ -213,6 +215,15 @@ class BakeryBatchViewSet(viewsets.ModelViewSet):
         item.save()
 
 
+def _parse_decimal(value, default=Decimal("0.00")):
+    if value is None or value == "":
+        return default
+    try:
+        return Decimal(str(value))
+    except (InvalidOperation, ValueError, TypeError):
+        return default
+
+
 class StaffShiftViewSet(viewsets.ModelViewSet):
     queryset = StaffShift.objects.all().order_by("-opened_at")
     serializer_class = StaffShiftSerializer
@@ -236,10 +247,30 @@ class StaffShiftViewSet(viewsets.ModelViewSet):
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @action(detail=False, methods=["post"])
+    @transaction.atomic
+    def open_shift(self, request):
+        existing = (
+            StaffShift.objects.select_for_update()
+            .filter(staff=request.user, is_open=True)
+            .order_by("-opened_at")
+            .first()
+        )
+        if existing:
+            return Response(StaffShiftSerializer(existing).data)
+
+        opening_cash = _parse_decimal(request.data.get("opening_cash"), Decimal("0.00"))
+        shift = StaffShift.objects.create(
+            staff=request.user,
+            opening_cash=opening_cash,
+        )
+        return Response(StaffShiftSerializer(shift).data, status=status.HTTP_201_CREATED)
+
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def blind_close(self, request, pk=None):
         shift = self.get_object()
-        declared = Decimal(str(request.data.get("declared_closing_cash", "0")))
+        declared = _parse_decimal(request.data.get("declared_closing_cash"), Decimal("0.00"))
         shift.declared_closing_cash = declared
         if not shift.closed_at:
             shift.closed_at = timezone.now()
@@ -253,12 +284,109 @@ class StaffShiftViewSet(viewsets.ModelViewSet):
         })
 
     @action(detail=True, methods=["post"], permission_classes=[IsAdminRole])
+    @transaction.atomic
     def reopen(self, request, pk=None):
         shift = self.get_object()
         shift.is_open = True
         shift.closed_at = None
         shift.save()
         return Response(StaffShiftSerializer(shift).data)
+
+
+class OrderViewSet(viewsets.ModelViewSet):
+    queryset = Order.objects.all().order_by("-created_at")
+    serializer_class = OrderSerializer
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update", "destroy"):
+            return [IsAdminRole()]
+        return [IsStaffOrAdmin()]
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        shift = (
+            StaffShift.objects.select_for_update()
+            .filter(staff=request.user, is_open=True)
+            .order_by("-opened_at")
+            .first()
+        )
+        if not shift:
+            return Response({"error": "Open a shift before billing."}, status=status.HTTP_400_BAD_REQUEST)
+
+        items_payload = request.data.get("items", [])
+        payment_mode = request.data.get("payment_mode")
+        if payment_mode not in ("CASH", "ONLINE") or not isinstance(items_payload, list) or not items_payload:
+            return Response(
+                {"error": "Valid payment_mode (CASH/ONLINE) and items required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_tendered = request.data.get("cash_tendered")
+        tendered_dec = (
+            _parse_decimal(raw_tendered, Decimal("0.00"))
+            if raw_tendered not in (None, "")
+            else None
+        )
+
+        total = Decimal("0.00")
+        bill_no = f"PJB-{timezone.now().strftime('%y%m%d%H%M%S%f')[:18]}"
+        order = Order.objects.create(
+            bill_number=bill_no,
+            shift=shift,
+            cashier=request.user,
+            payment_mode=payment_mode,
+            total_amount=Decimal("0.00"),
+            cash_tendered=tendered_dec,
+            note=str(request.data.get("note", "") or "").strip()[:200],
+        )
+
+        for entry in items_payload:
+            if not isinstance(entry, dict) or "menu_item_id" not in entry:
+                transaction.set_rollback(True)
+                return Response({"error": "Each cart item must include menu_item_id."}, status=status.HTTP_400_BAD_REQUEST)
+
+            try:
+                qty = int(entry.get("quantity", 0))
+            except (ValueError, TypeError):
+                qty = 0
+            if qty <= 0:
+                transaction.set_rollback(True)
+                return Response({"error": "Item quantity must be greater than 0."}, status=status.HTTP_400_BAD_REQUEST)
+
+            menu_item = MenuItem.objects.select_for_update().filter(id=entry["menu_item_id"]).first()
+            if not menu_item:
+                transaction.set_rollback(True)
+                return Response({"error": "Selected menu item was not found."}, status=status.HTTP_400_BAD_REQUEST)
+
+            if menu_item.track_batch_stock:
+                if menu_item.current_stock < qty:
+                    transaction.set_rollback(True)
+                    return Response(
+                        {"error": f"Only {menu_item.current_stock} left for {menu_item.name}."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                menu_item.current_stock -= qty
+                menu_item.save()
+
+            line_total = menu_item.price * qty
+            total += line_total
+            OrderItem.objects.create(
+                order=order,
+                menu_item=menu_item,
+                quantity=qty,
+                unit_price=menu_item.price,
+            )
+
+        order.total_amount = total
+        order.save()
+
+        if payment_mode == "CASH":
+            shift.expected_cash += total
+        else:
+            shift.expected_online += total
+        shift.save()
+
+        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
 class OrderViewSet(viewsets.ModelViewSet):
