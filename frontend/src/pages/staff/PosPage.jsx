@@ -63,6 +63,12 @@ export default function PosPage({ blePrinter, onBlePrint }) {
     return Array.from(set);
   }, [menuItems]);
 
+  const cartQtyById = useMemo(() => {
+    const map = new Map();
+    cart.forEach((c) => map.set(c.menu_item_id, c.quantity));
+    return map;
+  }, [cart]);
+
   const filteredMenu = useMemo(() => {
     return menuItems.filter((item) => {
       const matchesCat = activeCategory === "ALL" || item.category === activeCategory;
@@ -108,6 +114,7 @@ export default function PosPage({ blePrinter, onBlePrint }) {
     );
   };
 
+  const totalItemsCount = cart.reduce((sum, i) => sum + i.quantity, 0);
   const subtotal = cart.reduce((acc, i) => acc + i.unit_price * i.quantity, 0);
   const tenderedNum = Number(cashTendered || 0);
   const changeDue = Math.max(0, tenderedNum - subtotal);
@@ -142,43 +149,47 @@ export default function PosPage({ blePrinter, onBlePrint }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-2 bg-[#111615] border border-[#D4AF37]/25 rounded-2xl p-3 space-y-1.5 h-fit">
-          <div className="text-[10px] uppercase tracking-widest text-[#9FB3AC] font-bold px-2 py-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5">
+        {/* Categories: horizontal pill bar on phones, sidebar on desktop */}
+        <div className="lg:col-span-2 bg-[#111615] border border-[#D4AF37]/25 rounded-2xl p-2 sm:p-3 h-fit">
+          <div className="hidden lg:block text-[10px] uppercase tracking-widest text-[#9FB3AC] font-bold px-2 py-1">
             CATEGORIES
           </div>
-          <button
-            type="button"
-            onClick={() => setActiveCategory("ALL")}
-            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
-              activeCategory === "ALL"
-                ? "bg-[#D4AF37] text-[#0B1F19]"
-                : "text-[#F7F3EB] hover:bg-[#152822]"
-            }`}
-          >
-            <span>All Items</span>
-            <span>{menuItems.length}</span>
-          </button>
-          {categories.map((cat) => (
+          <div className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
             <button
-              key={cat}
               type="button"
-              onClick={() => setActiveCategory(cat)}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
-                activeCategory === cat
+              onClick={() => setActiveCategory("ALL")}
+              className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3 py-2 lg:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer ${
+                activeCategory === "ALL"
                   ? "bg-[#D4AF37] text-[#0B1F19]"
-                  : "text-[#F7F3EB] hover:bg-[#152822]"
+                  : "bg-[#0B1F19] lg:bg-transparent text-[#F7F3EB] hover:bg-[#152822]"
               }`}
             >
-              <span className="truncate">{cat}</span>
-              <span>{menuItems.filter((i) => i.category === cat).length}</span>
+              <span>All Items</span>
+              <span>{menuItems.length}</span>
             </button>
-          ))}
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`shrink-0 lg:w-full flex items-center justify-between gap-2 px-3 py-2 lg:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer ${
+                  activeCategory === cat
+                    ? "bg-[#D4AF37] text-[#0B1F19]"
+                    : "bg-[#0B1F19] lg:bg-transparent text-[#F7F3EB] hover:bg-[#152822]"
+                }`}
+              >
+                <span className="truncate">{cat}</span>
+                <span>{menuItems.filter((i) => i.category === cat).length}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-4">
-          <div className="flex items-center gap-2 bg-[#111615] border border-[#D4AF37]/25 rounded-2xl p-3">
-            <Search className="w-4 h-4 text-[#9FB3AC] ml-1" />
+        {/* Menu Grid */}
+        <div className="lg:col-span-6 space-y-3 sm:space-y-4">
+          <div className="flex items-center gap-2 bg-[#111615] border border-[#D4AF37]/25 rounded-2xl p-2.5 sm:p-3">
+            <Search className="w-4 h-4 text-[#9FB3AC] ml-1 shrink-0" />
             <input
               type="text"
               placeholder="Search juices, shakes, or bakery items..."
@@ -188,22 +199,35 @@ export default function PosPage({ blePrinter, onBlePrint }) {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
             {filteredMenu.map((item) => {
               const soldOut = isOutOfStock(item);
+              const qtyInCart = cartQtyById.get(item.id) || 0;
+
               return (
-                <button
+                <div
                   key={item.id}
-                  type="button"
-                  disabled={soldOut}
-                  onClick={() => addItemToCart(item)}
-                  className={`text-left rounded-2xl overflow-hidden flex flex-col justify-between transition ${
+                  role="button"
+                  tabIndex={soldOut ? -1 : 0}
+                  aria-disabled={soldOut}
+                  onClick={() => {
+                    if (!soldOut) addItemToCart(item);
+                  }}
+                  onKeyDown={(e) => {
+                    if (!soldOut && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      addItemToCart(item);
+                    }
+                  }}
+                  className={`text-left rounded-2xl overflow-hidden flex flex-col justify-between transition select-none ${
                     soldOut
                       ? "bg-red-950/35 border border-red-500/45 opacity-55 saturate-50 cursor-not-allowed"
+                      : qtyInCart > 0
+                      ? "bg-[#14241f] border border-[#D4AF37]/60 cursor-pointer group"
                       : "bg-[#111615] hover:bg-[#152822] border border-[#D4AF37]/25 cursor-pointer group"
                   }`}
                 >
-                  <div className="w-full h-32 bg-[#0B1F19] border-b border-[#D4AF37]/15 relative overflow-hidden flex items-center justify-center">
+                  <div className="w-full h-24 sm:h-32 bg-[#0B1F19] border-b border-[#D4AF37]/15 relative overflow-hidden flex items-center justify-center">
                     {item.imageUrl ? (
                       <img
                         src={item.imageUrl}
@@ -213,72 +237,99 @@ export default function PosPage({ blePrinter, onBlePrint }) {
                         }`}
                       />
                     ) : (
-                      <span className="text-[11px] uppercase text-[#9FB3AC]/70 font-semibold">
+                      <span className="text-[10px] sm:text-[11px] uppercase text-[#9FB3AC]/70 font-semibold">
                         {item.category}
                       </span>
                     )}
 
                     {soldOut ? (
-                      <span className="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-md bg-red-600/95 text-white border border-red-300/40 font-extrabold tracking-wide">
+                      <span className="absolute top-1.5 right-1.5 text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-red-600/95 text-white border border-red-300/40 font-extrabold tracking-wide">
                         SOLD OUT
                       </span>
                     ) : (
                       item.track_batch_stock && (
-                        <span className="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-md bg-[#0B1F19]/90 text-emerald-300 border border-emerald-500/30 font-bold">
+                        <span className="absolute top-1.5 right-1.5 text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-[#0B1F19]/90 text-emerald-300 border border-emerald-500/30 font-bold">
                           {item.current_stock} left
                         </span>
                       )
                     )}
                   </div>
 
-                  <div className="p-3.5">
+                  <div className="p-2.5 sm:p-3.5">
                     <span
-                      className={`text-[10px] uppercase ${
+                      className={`text-[9px] sm:text-[10px] uppercase ${
                         soldOut ? "text-red-300/80" : "text-[#9FB3AC]"
                       }`}
                     >
                       {item.category}
                     </span>
                     <div
-                      className={`font-bold text-sm mt-0.5 line-clamp-1 ${
+                      className={`font-bold text-xs sm:text-sm mt-0.5 line-clamp-1 ${
                         soldOut ? "text-red-200 line-through decoration-red-400/70" : ""
                       }`}
                     >
                       {item.name}
                     </div>
-                    <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#D4AF37]/10">
+                    <div className="flex items-center justify-between gap-1 mt-2 sm:mt-3 pt-2 border-t border-[#D4AF37]/10">
                       <span
-                        className={`font-extrabold text-sm ${
+                        className={`font-extrabold text-xs sm:text-sm ${
                           soldOut ? "text-red-300" : "text-[#D4AF37]"
                         }`}
                       >
                         ₹{item.price}
                       </span>
+
                       {soldOut ? (
-                        <span className="text-[10px] px-2.5 py-1 rounded-lg bg-red-950/90 text-red-300 border border-red-500/40 font-extrabold">
+                        <span className="text-[10px] px-2 py-1 rounded-lg bg-red-950/90 text-red-300 border border-red-500/40 font-extrabold">
                           Sold Out
                         </span>
+                      ) : qtyInCart > 0 ? (
+                        <div
+                          className="flex items-center gap-1"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => changeQty(item.id, -1)}
+                            className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#0B1F19] hover:bg-[#1e3830] border border-[#D4AF37]/40 text-[#F7F3EB] font-extrabold text-xs flex items-center justify-center cursor-pointer"
+                            aria-label={`Reduce ${item.name}`}
+                          >
+                            -
+                          </button>
+                          <span className="min-w-[1.25rem] text-center font-extrabold text-xs text-[#D4AF37]">
+                            {qtyInCart}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addItemToCart(item)}
+                            className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#D4AF37] text-[#0B1F19] font-extrabold text-xs flex items-center justify-center cursor-pointer"
+                            aria-label={`Add ${item.name}`}
+                          >
+                            +
+                          </button>
+                        </div>
                       ) : (
-                        <span className="text-[11px] px-2.5 py-1 rounded-lg bg-[#152822] font-semibold">
+                        <span className="text-[10px] sm:text-[11px] px-2.5 py-1 rounded-lg bg-[#152822] font-semibold">
                           + Add
                         </span>
                       )}
                     </div>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-[#111615] border border-[#D4AF37]/35 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        {/* Order Settlement Panel */}
+        <div className="lg:col-span-4 bg-[#111615] border border-[#D4AF37]/35 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5 sm:space-y-4 h-fit lg:h-auto">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#D4AF37]/20">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20">
               <div>
                 <div className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold">
-                  Live Order Settlement
+                  Live Order Settlement ({totalItemsCount})
                 </div>
-                <h2 className="font-extrabold text-base">Ticket #PJB-{ticketNumber}</h2>
+                <h2 className="font-extrabold text-sm sm:text-base">Ticket #PJB-{ticketNumber}</h2>
               </div>
               <label className="text-xs text-[#9FB3AC] flex items-center gap-1">
                 Float ₹
@@ -291,9 +342,9 @@ export default function PosPage({ blePrinter, onBlePrint }) {
               </label>
             </div>
 
-            <div className="mt-3 space-y-2 max-h-56 overflow-y-auto">
+            <div className="mt-3 space-y-2 max-h-48 sm:max-h-56 overflow-y-auto">
               {cart.length === 0 ? (
-                <div className="text-center py-8 text-xs text-[#9FB3AC]">
+                <div className="text-center py-6 sm:py-8 text-xs text-[#9FB3AC]">
                   Tap items to add to ticket
                 </div>
               ) : (
@@ -338,7 +389,7 @@ export default function PosPage({ blePrinter, onBlePrint }) {
           </div>
 
           <div className="pt-3 border-t border-[#D4AF37]/20 space-y-3">
-            <div className="flex justify-between text-base font-extrabold">
+            <div className="flex justify-between text-sm sm:text-base font-extrabold">
               <span>Total Payable</span>
               <span className="text-[#D4AF37]">₹{subtotal.toFixed(2)}</span>
             </div>

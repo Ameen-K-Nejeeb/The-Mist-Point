@@ -218,16 +218,23 @@ class StaffShiftViewSet(viewsets.ModelViewSet):
     serializer_class = StaffShiftSerializer
     permission_classes = [IsStaffOrAdmin]
 
-    @action(detail=False, methods=["post"])
-    def open_shift(self, request):
-        existing = StaffShift.objects.filter(staff=request.user, is_open=True).first()
-        if existing:
-            return Response(StaffShiftSerializer(existing).data)
-        shift = StaffShift.objects.create(
-            staff=request.user,
-            opening_cash=Decimal(str(request.data.get("opening_cash", "0"))),
-        )
-        return Response(StaffShiftSerializer(shift).data, status=status.HTTP_201_CREATED)
+    def get_permissions(self):
+        if self.action == "destroy":
+            return [IsAdminRole()]
+        return [IsStaffOrAdmin()]
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        try:
+            instance.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "error": "Cannot delete this shift because orders are linked to it. Reopen or keep it for audit records."
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["post"])
     def blind_close(self, request, pk=None):
