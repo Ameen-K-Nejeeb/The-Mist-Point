@@ -92,7 +92,7 @@ MIDDLEWARE = [
 ]
 
 _raw_cors = os.environ.get("CORS_ALLOWED_ORIGINS", "").strip()
-if _raw_cors:
+if _raw_cors and not DEBUG:
     CORS_ALLOW_ALL_ORIGINS = False
     CORS_ALLOWED_ORIGINS = [
         origin.strip().rstrip("/")
@@ -103,7 +103,6 @@ else:
     CORS_ALLOW_ALL_ORIGINS = True
 
 CORS_ALLOW_CREDENTIALS = True
-
 AUTH_USER_MODEL = "pos.User"
 
 ROOT_URLCONF = "config.urls"
