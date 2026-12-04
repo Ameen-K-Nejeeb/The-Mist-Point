@@ -5,18 +5,41 @@ import ReceiptModal from "../../components/ReceiptModal.jsx";
 import { resolveMenuImage } from "../../utils/helpers";
 
 const FLOAT_STORAGE_KEY = "pjb_opening_float";
+const DRAFT_STORAGE_KEY = "pjb_live_order_draft_v1";
+
+function readSavedDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function PosPage({ blePrinter, onBlePrint }) {
+  const initialDraft = useMemo(() => readSavedDraft(), []);
+
   const [menuItems, setMenuItems] = useState([]);
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [ticketNumber, setTicketNumber] = useState(1049);
-  const [cart, setCart] = useState([]);
-  const [kitchenNote, setKitchenNote] = useState("");
+  const [ticketNumber, setTicketNumber] = useState(() => {
+    const saved = Number(initialDraft?.ticketNumber);
+    return Number.isFinite(saved) && saved > 0 ? saved : 1049;
+  });
+  const [cart, setCart] = useState(() =>
+    Array.isArray(initialDraft?.cart) ? initialDraft.cart : []
+  );
+  const [kitchenNote, setKitchenNote] = useState(() =>
+    typeof initialDraft?.kitchenNote === "string" ? initialDraft.kitchenNote : ""
+  );
   const [openingFloat, setOpeningFloat] = useState(() => {
     return localStorage.getItem(FLOAT_STORAGE_KEY) || "2000";
   });
-  const [cashTendered, setCashTendered] = useState("500");
+  const [cashTendered, setCashTendered] = useState(() =>
+    typeof initialDraft?.cashTendered === "string" ? initialDraft.cashTendered : "500"
+  );
   const [receiptModal, setReceiptModal] = useState({ order: null, type: "BILL" });
 
   const loadMenu = async () => {
@@ -35,7 +58,8 @@ export default function PosPage({ blePrinter, onBlePrint }) {
   const syncActiveShiftFloat = async () => {
     try {
       const res = await api.get("/shifts/");
-      const openShift = (res.data || []).find((s) => s.is_open);
+      const shiftsList = Array.isArray(res.data) ? res.data : res.data?.results || [];
+      const openShift = shiftsList.find((s) => s.is_open);
       if (openShift && openShift.opening_cash !== undefined && openShift.opening_cash !== null) {
         const val = String(Number(openShift.opening_cash));
         setOpeningFloat(val);
@@ -50,6 +74,22 @@ export default function PosPage({ blePrinter, onBlePrint }) {
     loadMenu().catch(() => {});
     syncActiveShiftFloat();
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          cart,
+          kitchenNote,
+          cashTendered,
+          ticketNumber,
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cart, kitchenNote, cashTendered, ticketNumber]);
 
   const handleFloatChange = (e) => {
     const val = e.target.value;
@@ -114,6 +154,24 @@ export default function PosPage({ blePrinter, onBlePrint }) {
     );
   };
 
+  const clearLiveOrder = () => {
+    setCart([]);
+    setKitchenNote("");
+    try {
+      localStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          cart: [],
+          kitchenNote: "",
+          cashTendered,
+          ticketNumber,
+        })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   const totalItemsCount = cart.reduce((sum, i) => sum + i.quantity, 0);
   const subtotal = cart.reduce((acc, i) => acc + i.unit_price * i.quantity, 0);
   const tenderedNum = Number(cashTendered || 0);
@@ -164,9 +222,23 @@ export default function PosPage({ blePrinter, onBlePrint }) {
         })),
       });
 
-      setTicketNumber((n) => n + 1);
+      const nextTicket = ticketNumber + 1;
+      setTicketNumber(nextTicket);
       setCart([]);
       setKitchenNote("");
+      try {
+        localStorage.setItem(
+          DRAFT_STORAGE_KEY,
+          JSON.stringify({
+            cart: [],
+            kitchenNote: "",
+            cashTendered,
+            ticketNumber: nextTicket,
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
       setReceiptModal({ order: res.data, type: "BILL" });
       await loadMenu();
     } catch (err) {
@@ -183,7 +255,7 @@ export default function PosPage({ blePrinter, onBlePrint }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-start">
         {/* Categories: horizontal pill bar on phones, sidebar on desktop */}
         <div className="lg:col-span-2 bg-[#111615] border border-[#D4AF37]/25 rounded-2xl p-2 sm:p-3 h-fit">
           <div className="hidden lg:block text-[10px] uppercase tracking-widest text-[#9FB3AC] font-bold px-2 py-1">
@@ -355,28 +427,41 @@ export default function PosPage({ blePrinter, onBlePrint }) {
           </div>
         </div>
 
-        {/* Order Settlement Panel */}
-        <div className="lg:col-span-4 bg-[#111615] border border-[#D4AF37]/35 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5 sm:space-y-4 h-fit lg:h-auto">
+        {/* Live Order Settlement Panel — expands naturally with ordered items */}
+        <div className="lg:col-span-4 bg-[#111615] border border-[#D4AF37]/35 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5 sm:space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF37]/20">
-              <div>
+              <div className="min-w-0">
                 <div className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold">
                   Live Order Settlement ({totalItemsCount})
                 </div>
-                <h2 className="font-extrabold text-sm sm:text-base">Ticket #PJB-{ticketNumber}</h2>
+                <h2 className="font-extrabold text-sm sm:text-base truncate">
+                  Ticket #PJB-{ticketNumber}
+                </h2>
               </div>
-              <label className="text-xs text-[#9FB3AC] flex items-center gap-1">
-                Float ₹
-                <input
-                  type="number"
-                  value={openingFloat}
-                  onChange={handleFloatChange}
-                  className="w-20 px-2 py-1 rounded bg-[#0B1F19] border border-[#D4AF37]/25 text-xs text-[#F7F3EB]"
-                />
-              </label>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={cart.length === 0 && !kitchenNote.trim()}
+                  onClick={clearLiveOrder}
+                  className="px-2.5 py-1 rounded-lg bg-[#281919] hover:bg-[#382121] border border-red-500/35 text-red-300 text-xs font-extrabold disabled:opacity-35 cursor-pointer"
+                >
+                  Clear
+                </button>
+                <label className="text-xs text-[#9FB3AC] flex items-center gap-1">
+                  Float ₹
+                  <input
+                    type="number"
+                    value={openingFloat}
+                    onChange={handleFloatChange}
+                    className="w-20 px-2 py-1 rounded bg-[#0B1F19] border border-[#D4AF37]/25 text-xs text-[#F7F3EB]"
+                  />
+                </label>
+              </div>
             </div>
 
-            <div className="mt-3 space-y-2 max-h-48 sm:max-h-56 overflow-y-auto">
+            <div className="mt-3 space-y-2">
               {cart.length === 0 ? (
                 <div className="text-center py-6 sm:py-8 text-xs text-[#9FB3AC]">
                   Tap items to add to ticket
